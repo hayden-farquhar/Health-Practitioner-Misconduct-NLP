@@ -1,7 +1,8 @@
 """Figure 4: dishonesty/fraud in the coded sample by period, coded vs classifier, and classifier recall.
 
 Reads only existing outputs: outputs/statistics/human_reference_estimates.json (coded prevalence
-by period with bootstrap CIs) and outputs/statistics/test2_results.json (classifier prevalence
+by period with bootstrap CIs), outputs/statistics/corrected_estimates.json (post hoc power-tuned
+prevalence by period, added Dec 2026) and outputs/statistics/test2_results.json (classifier prevalence
 and recall by period on the same 160 decisions). Writes
 outputs/figures/fig21_fraud_drift.png and .pdf.
 
@@ -25,7 +26,7 @@ try:
 except ImportError:
     pass
 
-OKABE_ITO = {"blue": "#0072B2", "vermil": "#D55E00"}
+OKABE_ITO = {"blue": "#0072B2", "vermil": "#D55E00", "green": "#009E73"}
 
 
 def main():
@@ -45,9 +46,15 @@ def main():
                    fmt="o-", color=OKABE_ITO["blue"], ms=3, capsize=2, label="Coded (95% CI)")
         a.plot(x + 0.06, [100 * pred[p] for p in periods], "D--", color=OKABE_ITO["vermil"], ms=3,
                label="Classifier")
+        tuned = json.loads((va.STATS_DIR / "corrected_estimates.json").read_text())["by_period"]["FRAUD"]["periods"]
+        a.errorbar(x + 0.18, [tuned[p]["tuned"]["pct"] for p in periods],
+                   yerr=[[tuned[p]["tuned"]["pct"] - tuned[p]["tuned"]["ci95"][0] for p in periods],
+                         [tuned[p]["tuned"]["ci95"][1] - tuned[p]["tuned"]["pct"] for p in periods]],
+                   fmt="s:", color=OKABE_ITO["green"], ms=2.5, capsize=2, elinewidth=0.8,
+                   label="Power-tuned (95% CI)")
         a.set_xticks(x, periods)
         a.set_ylabel("Disciplinary decisions with\ndishonesty or fraud (%)")
-        a.set_ylim(0, 80)
+        a.set_ylim(0, 90)
         a.set_title("(a) Prevalence", fontsize=7, loc="left")
         a.legend(fontsize=6, frameon=False, loc="upper left")
 

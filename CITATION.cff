@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this code or the released labels, please cite the accompanying preprint."
 title: "What Australian Health Practitioner Tribunals Decide, and What Automated Analysis Misses: analysis code and released labels"
-version: 2.0.0
-date-released: 2026-11-17
+version: 2.1.0
+date-released: 2026-12-09
 license: MIT
 repository-code: "https://github.com/hayden-farquhar/Health-Practitioner-Misconduct-NLP"
 authors:

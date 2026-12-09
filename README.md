@@ -4,7 +4,7 @@ Analysis code and released labels for: **What Australian Health Practitioner Tri
 
 Hayden Farquhar MBBS MPHTM, Independent Researcher, Finley, New South Wales, Australia. ORCID [0009-0002-6226-440X](https://orcid.org/0009-0002-6226-440X)
 
-Preprint: version 2, [medRxiv](https://www.medrxiv.org/content/10.64898/2026.02.13.26346299v2) (posted 17 November 2026; [doi:10.64898/2026.02.13.26346299](https://doi.org/10.64898/2026.02.13.26346299)). This release (v2.0.0) accompanies version 2, which corrects version 1 and reports a revised analysis. Version 1 remains available at the same DOI.
+Preprint: [medRxiv](https://doi.org/10.64898/2026.02.13.26346299) (doi:10.64898/2026.02.13.26346299; all versions share this DOI). Version 2 (posted 17 November 2026) corrected version 1 and reported a revised analysis; release v2.0.0 accompanies it. This release (v2.1.0) adds the post hoc bias-corrected prevalence analysis (`src/analysis/corrected_estimates.py`; Supplementary Appendix I of the paper) and redraws Figures 2 and 4 to show the corrected estimates. No pre-specified result changed.
 
 ## Overview
 
@@ -55,7 +55,7 @@ Run each step from the repository root as its docstring shows: most as modules (
 3. **Supplementary training labels**: `src/annotation/expand_gold_standard` (sample of 300 further decisions), `src/preprocessing/build_supplementary_texts`, and `model_second_coder --set supplementary`.
 4. **Classifier and corpus-wide labels** (`src/classification/`, `src/ner/`, `src/topic_modelling/`): `data_preparation`, `retrain_2026` (protocol in `config/retrain_protocol_2026-11.md`; selection on the validation set, test set scored once), `outcome_extraction`, `src/ner/build_poisons_schedule_map`, `src/ner/entity_extraction`, `src/topic_modelling/bertopic_analysis`, and `predict_full_corpus`.
 5. **Corpus-wide analyses** (`src/analysis/`): `statistical_analysis`, `revision_analyses`, `validation_analysis`, `prescribing_analysis`, and `registrant_rates`.
-6. **Coded sample and validation** (`src/preprocessing/build_test2_packet`, then `src/analysis/`): `score_test2` (classifier on the coded sample, scored once), `model_second_coder --set test2` and `score_llm_test2` (language-model coder, scored once), `human_reference_estimates` (weighted primary estimates), `figure_fraud_drift`, `validation_summary_table`, `sensitivity_author_reference`, and `second_coder_agreement_2026`.
+6. **Coded sample and validation** (`src/preprocessing/build_test2_packet`, then `src/analysis/`): `score_test2` (classifier on the coded sample, scored once), `model_second_coder --set test2` and `score_llm_test2` (language-model coder, scored once), `human_reference_estimates` (weighted primary estimates), `corrected_estimates` (post hoc bias-corrected prevalence combining the coded sample with the classifier's labels for the sampling pool; not pre-specified), `figure_fraud_drift`, `validation_summary_table`, `sensitivity_author_reference`, and `second_coder_agreement_2026`.
 
 Corpus collection is the slowest step, because AustLII's crawl delay is observed for every request. `data_preparation` rebuilds the splits in `data/annotations/splits/split_ids.json` from the gold standard.
 
@@ -75,9 +75,9 @@ In the public copies, internal project identifiers have been removed; nothing el
 | Paper | File(s) | Script |
 |---|---|---|
 | Figure 1 | `outputs/figures/fig22_corpus_flow_mermaid.mmd` (rendered `.png`) | Counts from steps 1 to 6 |
-| Figure 2 | `outputs/figures/fig20_human_vs_classifier_prevalence.png` | `human_reference_estimates` |
+| Figure 2 | `outputs/figures/fig20_human_vs_classifier_prevalence.png` | `corrected_estimates`, then `human_reference_estimates` |
 | Figure 3 | `outputs/figures/fig19_registrant_rates.png` | `registrant_rates` |
-| Figure 4 | `outputs/figures/fig21_fraud_drift.png` | `figure_fraud_drift` |
+| Figure 4 | `outputs/figures/fig21_fraud_drift.png` | `corrected_estimates`, then `figure_fraud_drift` |
 | Table 1 | `outputs/tables/table01_corpus_overview.csv`, `table02_profession_distribution.csv` | `statistical_analysis` |
 | Table 2 | `outputs/tables/table38_coded_sample_estimates.csv`, `table35_human_reference_prevalence.csv` | `human_reference_estimates` |
 | Table 3 | `outputs/tables/table37_validation_summary.csv` | `validation_summary_table` |
@@ -85,6 +85,7 @@ In the public copies, internal project identifiers have been removed; nothing el
 | Table 5 | `outputs/tables/table34_registrant_rates.csv` | `registrant_rates` |
 | Table 6 | `outputs/tables/table07_profession_x_outcome.csv` | `statistical_analysis` |
 | Table 7 | `outputs/tables/table11_top20_medications.csv` | `statistical_analysis` |
+| Supplementary Appendix I (bias-corrected prevalence) | `outputs/tables/table39_corrected_prevalence.csv`, `table40_corrected_by_period.csv`, `outputs/statistics/corrected_estimates.json` | `corrected_estimates` |
 | Supplementary tables and figures | Other files in `outputs/tables/`, `outputs/statistics/`, and `outputs/figures/` | `statistical_analysis`, `revision_analyses`, `validation_analysis`, `prescribing_analysis`, and step 6 |
 
 ## Earlier scripts
@@ -93,7 +94,7 @@ In the public copies, internal project identifiers have been removed; nothing el
 
 ## Citation
 
-> Farquhar H. What Australian Health Practitioner Tribunals Decide, and What Automated Analysis Misses: 3,586 Decisions, 1999 to February 2026. medRxiv preprint, version 2; 2026. https://doi.org/10.64898/2026.02.13.26346299
+> Farquhar H. What Australian Health Practitioner Tribunals Decide, and What Automated Analysis Misses: 3,586 Decisions, 1999 to February 2026. medRxiv preprint; 2026. https://doi.org/10.64898/2026.02.13.26346299
 
 Machine-readable citation metadata is in `CITATION.cff`.
 

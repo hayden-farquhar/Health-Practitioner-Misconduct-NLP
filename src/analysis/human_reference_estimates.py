@@ -255,13 +255,21 @@ def main():
                     label=f"Coded sample (weighted, 95% CI; n = {results['n_disciplinary']})")
         ax.plot([clf_pct[c] for c in order], ypos, "D", color=OKABE_ITO["vermil"], ms=3,
                 label=f"Classifier, whole corpus (n = {clf['disciplinary_decisions']:,})")
+        corr_path = va.STATS_DIR / "corrected_estimates.json"
+        if corr_path.exists():  # post hoc power-tuned estimates (Appendix I), added Dec 2026
+            corr = json.loads(corr_path.read_text())["misconduct"]
+            tu = [corr[c]["tuned"] for c in order]
+            ax.errorbar([e["pct"] for e in tu], ypos - 0.25,
+                        xerr=[[e["pct"] - e["ci95"][0] for e in tu], [e["ci95"][1] - e["pct"] for e in tu]],
+                        fmt="s", color="#009E73", ms=2.5, capsize=1.5, elinewidth=0.8,
+                        label="Coded sample + classifier, power-tuned (95% CI)")
         ax.set_yticks(ypos, [LABELS[c] for c in order])
         ax.set_xlabel("Disciplinary decisions with misconduct type (%)")
         ax.set_xlim(0, 100)
-        ax.legend(loc="lower right", fontsize=6.5, frameon=False)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.2), fontsize=6.5, frameon=False)
         out = Path(os.path.relpath(va.FIGURES_DIR)) / "fig20_human_vs_classifier_prevalence"
-        fig.savefig(out.with_suffix(".png"), dpi=300)
-        fig.savefig(out.with_suffix(".pdf"))
+        fig.savefig(out.with_suffix(".png"), dpi=300, bbox_inches="tight")
+        fig.savefig(out.with_suffix(".pdf"), bbox_inches="tight")
         plt.close(fig)
 
     print(pd.DataFrame(table).to_string(index=False))
